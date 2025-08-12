@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Afet Pusulası — Hazırlık & Müdahale</title>
+<style>
+  :root{
+    --bg-1: linear-gradient(180deg,#f6f7f9 0%, #eef1f5 100%);
+    --accent: #0071e3;
+    --muted: #6e6e73;
+    --text: #0f1720;
+    --card-bg: #ffffff;
+    --radius-lg: 18px;
+    --radius-sm: 10px;
+    --soft-shadow: 0 6px 30px rgba(15,23,32,0.08);
+    --soft-shadow-2: 0 12px 40px rgba(15,23,32,0.06);
+    --max-width: 1100px;
+    --container-padding: 24px;
+    --ease: cubic-bezier(.16,.84,.31,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: var(--bg-1);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.5;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .container{
+    width:100%;
+    max-width:var(--max-width);
+    margin:0 auto;
+    padding:0 var(--container-padding);
+  }
+  .visually-hidden { position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap; border:0; padding:0; margin:-1px; }
+
+  /* Header */
+  header.site-header{
+    position:sticky;
+    top:0;
+    z-index:120;
+    backdrop-filter: blur(8px) saturate(120%);
+    background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.6));
+    border-bottom: 1px solid rgba(15,23,32,0.04);
+    box-shadow: 0 2px 8px rgba(15,23,32,0.03);
+  }
+  .site-header .container { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px var(--container-padding); }
+  .brand { display:flex; gap:12px; align-items:center; text-decoration:none; color:var(--text); }
+  .brand .logo { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; background:linear-gradient(135deg,#e8f2ff,#dff0ff); box-shadow: 0 6px 18px rgba(3,102,214,0.08); transition: transform .35s var(--ease); }
+  .brand:hover .logo{ transform: rotate(-8deg) scale(1.02); }
+  .brand h1 { font-size:1.05rem; letter-spacing:0.6px; margin:0; font-weight:700; color:var(--accent); }
+  nav.main-nav { display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+  nav.main-nav a{ color:var(--text); text-decoration:none; font-weight:600; padding:8px 10px; border-radius:8px; transition: color .22s var(--ease), background .22s var(--ease), transform .18s var(--ease); }
+  nav.main-nav a:hover, nav.main-nav a:focus{ color:var(--accent); outline:none; background: rgba(0,113,227,0.04); transform: translateY(-1px); }
+  .cta{ background: var(--accent); color:white; border-radius:999px; padding:10px 18px; font-weight:700; box-shadow: 0 8px 24px rgba(0,113,227,0.18); border: none; cursor:pointer; transition: transform .18s var(--ease), box-shadow .18s var(--ease); }
+  .cta:hover{ transform: translateY(-2px); box-shadow: 0 14px 40px rgba(0,113,227,0.22); }
+
+  .mobile-only { display:none; }
+  @media (max-width:900px){
+    nav.main-nav { display:none; }
+    .mobile-only { display:block; }
+  }
+
+  /* Hero */
+  .hero { padding:86px 0 36px; position:relative; }
+  .hero-inner{ display:grid; grid-template-columns: 1fr 420px; gap:36px; align-items:center; margin:0 auto; padding:0 var(--container-padding); max-width:var(--max-width); }
+  .hero h2{ font-size: clamp(1.8rem, 3.6vw, 3.4rem); margin:0 0 12px 0; line-height:1.02; letter-spacing:-1px; font-weight:800; }
+  .hero p.lead{ font-size:1.05rem; color:var(--muted); margin-bottom:20px; max-width:60ch; }
+  .hero .actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .secondary { background:transparent; border:1px solid rgba(15,23,32,0.06); padding:10px 16px; border-radius:12px; font-weight:700; cursor:pointer; }
+
+  .hero-card{ background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(250,250,252,0.95)); border-radius: var(--radius-lg); padding:18px; box-shadow: var(--soft-shadow); border:1px solid rgba(15,23,32,0.03); }
+
+  /* Reusable card */
+  .card { background:var(--card-bg); border-radius:14px; padding:18px; box-shadow: var(--soft-shadow-2); border: 1px solid rgba(15,23,32,0.03); }
+
+  /* Sections */
+  section.content { padding:48px 0; }
+  .section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:20px; }
+  .section-head h3 { margin:0; font-size:1.6rem; color:var(--accent); font-weight:800; }
+
+  /* Problemin Tanımı image row */
+  .image-row { display:flex; gap:20px; align-items:stretch; justify-content:space-between; margin-top:14px; margin-bottom:20px; }
+  .image-row figure { flex: 1 1 30%; margin:0; text-align:center; background: linear-gradient(180deg, #ffffff, #fbfcfe); border-radius:12px; overflow:hidden; padding:10px; transition: transform .45s var(--ease), box-shadow .35s var(--ease); }
+  .image-row figure:hover { transform: translateY(-6px); box-shadow: 0 18px 50px rgba(8,20,40,0.08); }
+  .image-row img { width:100%; height:190px; object-fit:cover; border-radius:8px; display:block; margin:0 auto; background:linear-gradient(90deg,#eee,#f6f6f6); }
+  .image-row figcaption { margin-top:10px; font-weight:700; color:#24303b; font-size:0.98rem; }
+
+  ul.project-details { margin-top:18px; padding-left:1.25rem; }
+  ul.project-details li { margin-bottom:12px; color:var(--muted); }
+
+  /* Team */
+  .team-grid { display:flex; gap:18px; align-items:center; justify-content:space-between; margin-top:18px; flex-wrap:wrap; }
+  .team-member { width: calc(20% - 14.4px); min-width:140px; background:linear-gradient(180deg,#fff,#fcfdff); border-radius:14px; padding:12px; text-align:center; border:1px solid rgba(15,23,32,0.03); transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+  .team-member:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(15,23,32,0.06); }
+  .team-member img { width:100%; height:140px; object-fit:cover; border-radius:12px; display:block; margin-bottom:10px; background: linear-gradient(90deg,#e9eefb,#eef8ff); }
+  .team-member h4 { margin:0; font-size:1rem; font-weight:700; color:#0d2333; }
+  .team-member p.role { margin:6px 0 0 0; font-size:0.9rem; color:var(--muted); }
+
+  /* FAQ / SSS */
+  .faq-list { margin-top:18px; display:grid; gap:12px; }
+  .faq-item { background:var(--card-bg); border-radius:12px; padding:12px; border:1px solid rgba(15,23,32,0.03); box-shadow: 0 6px 18px rgba(15,23,32,0.03); }
+  .faq-q { display:flex; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; font-weight:700; }
+  .faq-a { margin-top:10px; color:var(--muted); display:none; }
+  .faq-a.open { display:block; }
+
+  /* Pricing */
+  .pricing-grid { display:flex; gap:18px; align-items:stretch; margin-top:18px; flex-wrap:wrap; }
+  .pricing-card { flex:1 1 320px; border-radius:14px; padding:20px; background:linear-gradient(180deg,#fff,#fcfeff); box-shadow: var(--soft-shadow); border:1px solid rgba(15,23,32,0.03); }
+  .price { font-size:1.6rem; color:var(--accent); font-weight:900; margin:8px 0; }
+
+  /* Contact map layout */
+  .contact-grid { display:flex; gap:18px; align-items:flex-start; margin-top:12px; }
+  .contact-card { flex:1 1 360px; }
+  .map-card { flex:1 1 520px; border-radius:12px; overflow:hidden; min-height:280px; border:1px solid rgba(15,23,32,0.04); box-shadow: var(--soft-shadow); }
+  .map-frame { width:100%; height:100%; border:0; display:block; }
+
+  footer.site-footer { margin-top:auto; padding:38px 0; background: linear-gradient(180deg,#f8fafc,#f1f5f9); border-top:1px solid rgba(15,23,32,0.03); }
+  footer .container { display:flex; gap:20px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+
+  /* reveal animation */
+  .reveal { opacity:0; transform: translateY(18px); transition: opacity .6s var(--ease), transform .6s var(--ease); will-change: transform, opacity; }
+  .reveal.visible { opacity:1; transform: translateY(0); }
+
+  @media (max-width:1100px){
+    .hero-inner { grid-template-columns: 1fr; padding-bottom:28px; }
+    .team-member { width: calc(33.333% - 12px); }
+    .image-row img { height:160px; }
+    .contact-grid { flex-direction:column; }
+    .map-card { min-height:240px; height:320px; }
+  }
+  @media (max-width:700px){
+    .brand h1{ font-size:0.95rem; }
+    .image-row { flex-direction:column; }
+    .team-member { width:100%; }
+  }
+
+  /* Modal */
+  .modal-backdrop { position:fixed; inset:0; background: rgba(6,10,15,0.45); display:none; align-items:center; justify-content:center; z-index:700; padding:24px; }
+  .modal { width:100%; max-width:900px; background:var(--card-bg); border-radius:14px; padding:20px; box-shadow: var(--soft-shadow-2); max-height:90vh; overflow:auto; border:1px solid rgba(15,23,32,0.04); }
+  .modal header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+  .modal h4 { margin:0; font-size:1.15rem; }
+  .modal .close { background:transparent; border:0; font-size:1.2rem; cursor:pointer; padding:6px; }
+  .show { display:flex !important; }
+
+  :focus { outline: 3px solid rgba(0,113,227,0.12); outline-offset:3px; border-radius:6px; }
+</style>
+</head>
+<body>
+
+<header class="site-header" role="banner">
+  <div class="container" aria-label="Üst Navigation">
+    <a href="#top" class="brand" aria-label="Afet Pusulası Anasayfa">
+      <div class="logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="#0071e3" stroke-width="1.6" />
+          <path d="M12 6L14.2 12.6L20 14L14.8 16.6L12 22L9.2 16.6L4 14L9.8 12.6L12 6Z" fill="#0071e3" opacity="0.14"/>
+          <path d="M12 6L14.2 12.6L20 14L14.8 16.6L12 22L9.2 16.6L4 14L9.8 12.6L12 6Z" stroke="#0071e3" stroke-width="0.6" fill="none"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Afet Pusulası</h1>
+        <div class="visually-hidden">Afetlere Hazırlık ve Müdahale</div>
+      </div>
+    </a>
+
+    <nav class="main-nav" role="navigation" aria-label="Ana Menü">
+      <a href="#hakkimizda">Hakkımızda</a>
+      <a href="#problemin-tanimi">Problemin Tanımı</a>
+      <a href="#projemiz">Projemiz</a>
+      <a href="#ska">SKA</a>
+      <a href="#ekibimiz">Ekip</a>
+      <a href="#sss">SSS</a>
+      <a href="#iletisim">İletişim</a>
+      <button class="cta" id="ctaDemo">Hemen Teklif Al</button>
+    </nav>
+
+    <button class="mobile-only" aria-expanded="false" aria-controls="mobileMenu" id="mobileToggle" title="Menüyü aç" style="background:transparent;border:0;padding:6px;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="#113" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top" class="hero" role="main">
+  <div class="hero-inner">
+    <div class="hero-copy reveal" data-reveal>
+      <h2>Afetlere hazırlığın, yapay zekâ ile daha hızlı ve akıllı hali.</h2>
+      <p class="lead">Afet Pusulası; sosyal medya akışları, sahadan gelen sensör verileri ve gerçek zamanlı analizlerle müdahale kararlarını hızlandırır. Bölgesel “Hazırlık Skoru” ile önceliklendirme kolaylaşır.</p>
+      <div class="actions">
+        <button class="cta" id="btnIncele">Projeyi İncele</button>
+        <button class="secondary" id="btnOzellikler">Özellikleri Gör</button>
+      </div>
+
+      <div style="margin-top:18px; display:flex; gap:12px; flex-wrap:wrap;">
+        <div class="card" style="display:flex; gap:12px; align-items:center;">
+          <div style="width:46px;height:46px;border-radius:10px;background:linear-gradient(180deg,#e8f6ff,#eef7ff);display:grid;place-items:center;font-weight:800;color:var(--accent)">AI</div>
+          <div>
+            <div style="font-weight:800">Gerçek Zamanlı</div>
+            <div style="color:var(--muted);font-size:0.95rem">Veri akışı & analiz</div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; gap:12px; align-items:center;">
+          <div style="width:46px;height:46px;border-radius:10px;background:linear-gradient(180deg,#fff7e6,#fffef3);display:grid;place-items:center;font-weight:800;color:#ff8a00">⚑</div>
+          <div>
+            <div style="font-weight:800">Operasyonel Destek</div>
+            <div style="color:var(--muted);font-size:0.95rem">Önceliklendirme & yönlendirme</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="hero-card reveal" data-reveal>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="font-weight:800">Hazırlık Özetleri</div>
+        <div style="font-size:0.85rem;color:var(--muted)">Güncel</div>
+      </div>
+      <div class="stats" style="margin-top:6px;">
+        <div class="stat">
+          <div class="num" style="font-weight:800;color:var(--accent);font-size:1.1rem">+120K</div>
+          <div class="label" style="color:var(--muted);font-size:0.88rem">Toplanan Veri Noktası</div>
+        </div>
+        <div class="stat">
+          <div class="num" style="font-weight:800;color:var(--accent);font-size:1.1rem">98%</div>
+          <div class="label" style="color:var(--muted);font-size:0.88rem">Uyarı Doğruluğu</div>
+        </div>
+      </div>
+
+      <hr style="margin:14px 0;border:none;border-top:1px solid rgba(15,23,32,0.04)">
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:0.95rem;font-weight:700">Son Olay</div>
+          <div style="font-size:0.85rem;color:var(--muted)">2 saat önce</div>
+        </div>
+        <div style="color:var(--muted);font-size:0.95rem">Manisa bölgesinde güçlü sarsıntı tespit edildi. İlk saha raporu bekleniyor.</div>
+        <button class="cta" style="margin-top:12px" id="btnAlert">Detaylı Raporu Aç</button>
+      </div>
+    </aside>
+  </div>
+
+  <svg class="hero-background" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="position:absolute;right:6%;top:6%;width:380px;height:380px;pointer-events:none;opacity:0.08;filter: blur(30px);">
+    <defs>
+      <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#7dd3fc"/>
+        <stop offset="1" stop-color="#bfdbfe"/>
+      </linearGradient>
+    </defs>
+    <circle cx="300" cy="200" r="140" fill="url(#g1)"/>
+  </svg>
+</main>
+
+<!-- Hakkımızda -->
+<section id="hakkimizda" class="content container" aria-labelledby="hakkimizdaTitle">
+  <div class="section-head">
+    <h3 id="hakkimizdaTitle">Hakkımızda</h3>
+  </div>
+
+  <div class="card reveal" data-reveal>
+    <p style="margin:0;color:var(--muted);">
+      Afet Pusulası, afet yönetimi ve erken uyarı teknolojileri alanında yenilikçi çözümler üreten bir teknoloji şirketidir.
+      Kurumsal hedefimiz; yerel & ulusal düzeyde afet yönetimini güçlendirecek, hızlı ve güvenilir karar destek sistemleri sunmaktır.
+      2020 yılında kurulan şirketimiz; mühendislik, veri bilimi, saha operasyonları ve tasarım disiplinlerini birleştirerek
+      afet öncesi, sırası ve sonrasında toplumun güvenliğini artırmayı hedeflemektedir.
+    </p>
+    <p style="margin-top:12px;color:var(--muted);">
+      Vizyonumuz, teknolojiyi insan yaşamını koruyan bir araç haline getirip, toplulukların dayanıklılığını artırmaktır.
+      Misyonumuz ise gerçek zamanlı veri; güçlü modeller ve kullanılabilir arayüzlerle karar vericilere şeffaf ve uygulanabilir
+      öngörüler sağlamaktır.
+    </p>
+  </div>
+</section>
+
+<!-- Problemin Tanımı -->
+<section id="problemin-tanimi" class="content container" aria-labelledby="problemtitle">
+  <div class="section-head">
+    <h3 id="problemtitle">Problemin Tanımı</h3>
+  </div>
+
+  <div class="image-row reveal" data-reveal>
+    <figure>
+      <img src="assets/problem-earthquake.jpg" alt="Depremde yıkılan binalar" loading="lazy"
+           onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Aftermath_of_2010_Haiti_earthquake_-_collapsed_buildings_2.jpg/640px-Aftermath_of_2010_Haiti_earthquake_-_collapsed_buildings_2.jpg'"/>
+      <figcaption>Depremde yıkılan binalar</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/problem-flood.jpg" alt="Sel veya tsunami sonucu yıkılmış evler" loading="lazy"
+           onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/2011_Taiwan_flood_damage.jpg/640px-2011_Taiwan_flood_damage.jpg'"/>
+      <figcaption>Sel veya tsunami sonucu yıkılmış evler</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/problem-fire.jpg" alt="Yangın sonucu harabeye dönmüş bir mekan" loading="lazy"
+           onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Fire_damage_at_Habersham_County_Fairgrounds_in_Gainesville%2C_Georgia_-_April_2016.jpg/640px-Fire_damage_at_Habersham_County_Fairgrounds_in_Gainesville%2C_Georgia_-_April_2016.jpg'"/>
+      <figcaption>Yangın sonucu harabeye dönmüş bir mekan</figcaption>
+    </figure>
+  </div>
+
+  <div class="card reveal" data-reveal>
+    <p style="margin:0 0 12px 0;color:var(--muted);">
+      Doğal afetler, modern toplumların karşılaştığı en karmaşık ve yıkıcı olaylardır. Özellikle deprem, sel ve yangın gibi olaylar,
+      altyapıya, ekonomiye ve insan hayatına büyük hasar verebilir. Dünyada ve Türkiye'de son yıllarda yaşanan örnekler
+      (büyük depremler, seller ve orman yangınları) gösteriyor ki; gecikmiş bilgi akışı, yetersiz veri entegrasyonu ve
+      plansız müdahale önemli can ve mal kayıplarına yol açmaktadır.
+    </p>
+
+    <p style="margin:0 0 12px 0;color:var(--muted);">
+      Temel problemler:
+    </p>
+    <ul class="project-details">
+      <li><strong>Veri parçalanması:</strong> Sensörler, saha raporları, sosyal medya ve haber akışları farklı formatlarda gelir; bu verilerin birleşimi zor ve zaman alıcıdır.</li>
+      <li><strong>Gecikmeli ve yanlış önceliklendirme:</strong> Doğru ve hızlı önceliklendirme yapılamadığı için müdahale kaynakları etkin kullanılmaz.</li>
+      <li><strong>Yerel altyapı farklılıkları:</strong> Kırsal alanlarda iletişim ve sensör altyapısı zayıftır; bu da olay tespitini geciktirir.</li>
+      <li><strong>Eğitim & farkındalık eksikliği:</strong> Toplumun afetlere hazırlık seviyesi değişkendir ve rehberliğe ihtiyaç vardır.</li>
+    </ul>
+
+    <p style="margin-top:8px;color:var(--muted);">
+      Bu sebeplerle entegre, gerçek zamanlı ve doğru bilgi sunabilen bir platforma ihtiyaç bulunmaktadır. Afet Pusulası,
+      bu boşluğu doldurmak için veri füzyonu, modelleme ve saha doğrulama yaklaşımlarını birleştirir.
+    </p>
+  </div>
+</section>
+
+<!-- Projemiz -->
+<section id="projemiz" class="content container" aria-labelledby="projemizTitle">
+  <div class="section-head">
+    <h3 id="projemizTitle">Projemiz</h3>
+  </div>
+
+  <div class="card reveal" data-reveal>
+    <p style="margin:0 0 12px 0;color:var(--muted);">
+      Afet Pusulası projesi, çoklu kaynaklardan (sensör ağları, sosyal medya, haber ajansları, meteoroloji veri akışları ve saha
+      raporları) gelen verileri gerçek zamanlı olarak analiz eden, bölgesel "Hazırlık Skoru" hesaplayan ve karar vericilere
+      operasyonel öneriler sunan bir platformdur.
+    </p>
+
+    <h4 style="margin-top:8px;margin-bottom:8px;">Teknik Özellikler</h4>
+    <ul class="project-details">
+      <li><strong>Veri Katmanlama:</strong> Heterojen veri kaynakları ETL hattı ile normalize edilir; eksik veriler için imputasyon ve güven puanı hesaplanır.</li>
+      <li><strong>Türkçe NLP & Olay Algılama:</strong> Sosyal medya ve haberlerden anlık konu, duygu ve olay tespiti yapılır; yanlış pozitifleri azaltmak için çapraz doğrulama uygulanır.</li>
+      <li><strong>Zaman Serisi & Anomali Tespiti:</strong> Sensör akışlarında ani değişimler anomali modelleri ile tespit edilir; alarm tetiklemeleri katmanlı güven skoruna göre sınıflandırılır.</li>
+      <li><strong>Multimodal Füzyon:</strong> Metin, sayısal sensör verisi ve coğrafi bilgiler birlikte kullanılarak bölgesel risk skoru hesaplanır.</li>
+      <li><strong>Karar Destek Panelleri:</strong> Yetkililer için özelleştirilebilir dashboard'lar, harita tabanlı önceliklendirme ve gerçek zamanlı uyarı sistemi.</li>
+    </ul>
+
+    <h4 style="margin-top:8px;margin-bottom:8px;">Kullanım Senaryoları</h4>
+    <ul class="project-details">
+      <li><strong>Yerel yönetimler:</strong> Kısa ve orta vadeli müdahale planlaması, kaynak tahsisi ve saha ekipleri koordinasyonu.</li>
+      <li><strong>Afet müdahale ekipleri:</strong> Gerçek zamanlı uyarılar ve önceliklendirilmiş müdahale listeleri.</li>
+      <li><strong>STK ve insani yardım organizasyonları:</strong> Etkin dağıtım rotaları ve ihtiyaç tahmini.</li>
+      <li><strong>Akademik araştırma:</strong> Afet sonrası analizler, model iyileştirme ve eğitim amaçlı veri setleri.</li>
+    </ul>
+
+    <p style="margin-top:8px;color:var(--muted);">
+      Hedefimiz, sahada etkili ve hızlı karar alma süreçlerini destekleyerek can kaybını azaltmak ve müdahale maliyetlerini düşürmektir.
+    </p>
+  </div>
+</section>
+
+<!-- SKA -->
+<section id="ska" class="content container" aria-labelledby="skaTitle">
+  <div class="section-head">
+    <h3 id="skaTitle">Sürdürülebilir Kalkınma Amaçları (SKA)</h3>
+  </div>
+
+  <div class="card reveal" data-reveal>
+    <p style="margin:0 0 12px 0;color:var(--muted);">
+      Afet Pusulası projesi, Birleşmiş Milletler Sürdürülebilir Kalkınma Amaçları ile uyumlu olarak geliştirilmiştir.
+      Proje, afet yönetimi ve dayanıklılık açısından özellikle şu hedeflere katkı sağlar:
+    </p>
+
+    <ul class="project-details">
+      <li><strong>SKA 3 - Sağlıklı Bireyler ve Toplumlar:</strong> Afetlere hazırlık ve müdahale süreçlerini iyileştirerek can kayıplarını azaltır, sağlık hizmetlerine erişimi hızlandırır.</li>
+      <li><strong>SKA 6 - Temiz Su ve Sanitasyon:</strong> Afet sonrası su kaynaklarının korunması ve altyapının sağlıklı işleyişine destek sağlar; su temini risklerinin izlenmesini kolaylaştırır.</li>
+      <li><strong>SKA 9 - Sanayi, Yenilikçilik ve Altyapı:</strong> Akıllı sensör ağları ve veri platformları ile dayanıklı altyapı çözümlerine katkıda bulunur.</li>
+      <li><strong>SKA 11 - Sürdürülebilir Şehirler ve Topluluklar:</strong> Kentsel alanlarda kaynakların etkin dağıtımı ve afet dayanıklılığını artıran uygulamalar sunar.</li>
+      <li><strong>SKA 17 - Ortaklıklar:</strong> Kamu-özel sektör-akademi ve STK iş birlikleri ile bölgesel kapasite geliştirme programlarını destekler.</li>
+    </ul>
+
+    <p style="margin-top:8px;color:var(--muted);">
+      Proje, toplumsal dayanıklılığı artırmak için teknoloji transferi, eğitim programları ve yerel kapasite güçlendirme ile SKA hedeflerine somut katkı sağlar.
+    </p>
+  </div>
+</section>
+
+<!-- Team -->
+<section id="ekibimiz" class="content container" aria-labelledby="ekibimizTitle">
+  <div class="section-head">
+    <h3 id="ekibimizTitle">Ekibimiz</h3>
+    <div style="color:var(--muted);font-size:0.95rem">Deneyimli ekip — saha, veri ve yazılım uzmanları</div>
+  </div>
+
+  <div class="team-grid reveal" data-reveal>
+    <div class="team-member">
+      <img src="assets/team1.jpg" alt="Dr. Ayşe Yılmaz — Afet ve Risk Uzmanı" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=800&auto=format&fit=crop&crop=faces'"/>
+      <h4>Dr. Ayşe Yılmaz</h4>
+      <p class="role">Afet & Risk Uzmanı</p>
+    </div>
+
+    <div class="team-member">
+      <img src="assets/team2.jpg" alt="Mert Demir — Veri Bilimi" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?q=80&w=800&auto=format&fit=crop&crop=faces'"/>
+      <h4>Mert Demir</h4>
+      <p class="role">Kıdemli Veri Bilimci</p>
+    </div>
+
+    <div class="team-member">
+      <img src="assets/team3.jpg" alt="Elif Kaya — Yazılım Mühendisi" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1527980965255-d3b416303d12?q=80&w=800&auto=format&fit=crop&crop=faces'"/>
+      <h4>Elif Kaya</h4>
+      <p class="role">Yazılım Mühendisi</p>
+    </div>
+
+    <div class="team-member">
+      <img src="assets/team4.jpg" alt="Berk Can — Saha Operasyonları" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1545996124-1b5f6f1a9f9e?q=80&w=800&auto=format&fit=crop&crop=faces'"/>
+      <h4>Berk Can</h4>
+      <p class="role">Saha Operasyonları</p>
+    </div>
+
+    <div class="team-member">
+      <img src="assets/team5.jpg" alt="Selin Arda — Ürün Tasarımcısı" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1554151228-14d9def656e4?q=80&w=800&auto=format&fit=crop&crop=faces'"/>
+      <h4>Selin Arda</h4>
+      <p class="role">Ürün Tasarımı</p>
+    </div>
+  </div>
+</section>
+
+<!-- SSS -->
+<section id="sss" class="content container" aria-labelledby="sssTitle">
+  <div class="section-head">
+    <h3 id="sssTitle">SSS</h3>
+    <div style="color:var(--muted);font-size:0.95rem">Sık sorulan sorular ve hızlı cevaplar</div>
+  </div>
+
+  <div class="faq-list reveal" data-reveal>
+    <div class="faq-item" data-index="0">
+      <div class="faq-q" tabindex="0" role="button" aria-expanded="false">
+        <span>Afet Pusulası nedir?</span>
+        <span class="faq-toggle">▸</span>
+      </div>
+      <div class="faq-a" aria-hidden="true">
+        <p>Afet Pusulası, afetlere hazırlık ve müdahale süreçlerini iyileştirmek amacıyla geliştirilen yapay zeka destekli bir platformdur. Verileri birleştirir ve karar vericilere operasyonel bilgi sunar.</p>
+      </div>
+    </div>
+
+    <div class="faq-item" data-index="1">
+      <div class="faq-q" tabindex="0" role="button" aria-expanded="false">
+        <span>Bu proje hangi afet türlerini kapsar?</span>
+        <span class="faq-toggle">▸</span>
+      </div>
+      <div class="faq-a" aria-hidden="true">
+        <p>Deprem, sel, tsunami, yangın, heyelan gibi doğal afet türlerine yönelik erken uyarı ve risk analizleri sağlar.</p>
+      </div>
+    </div>
+
+    <div class="faq-item" data-index="2">
+      <div class="faq-q" tabindex="0" role="button" aria-expanded="false">
+        <span>Veri kaynakları nelerdir?</span>
+        <span class="faq-toggle">▸</span>
+      </div>
+      <div class="faq-a" aria-hidden="true">
+        <p>Sosyal medya, haber akışları, çevresel sensörler, mikro-sismik veriler ve saha anketleri gibi çoklu kaynaklardan veri toplanır.</p>
+      </div>
+    </div>
+
+    <div class="faq-item" data-index="3">
+      <div class="faq-q" tabindex="0" role="button" aria-expanded="false">
+        <span>Projenin maliyeti nedir?</span>
+        <span class="faq-toggle">▸</span>
+      </div>
+      <div class="faq-a" aria-hidden="true">
+        <p>Başlangıç paketi yıllık 9.999 TRY'dir. Kurumsal entegrasyonlar ve özelleştirmeler için özel teklifler sunuyoruz.</p>
+      </div>
+    </div>
+
+    <div class="faq-item" data-index="4">
+      <div class="faq-q" tabindex="0" role="button" aria-expanded="false">
+        <span>Nasıl teklif alabilirim?</span>
+        <span class="faq-toggle">▸</span>
+      </div>
+      <div class="faq-a" aria-hidden="true">
+        <p>Sayfanın üstündeki "Hemen Teklif Al" butonuna tıklayarak iletişim bölümüne yönlendirileceksiniz veya iletişim bölümünden bize ulaşabilirsiniz.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing / CTA -->
+<section class="content container" aria-labelledby="pricingTitle">
+  <div class="section-head">
+    <h3 id="pricingTitle">Ücretlendirme & Paketler</h3>
+    <div style="color:var(--muted);font-size:0.95rem">Esnek paketlerimiz ile ihtiyacınıza göre ölçekleyin</div>
+  </div>
+
+  <div class="pricing-grid reveal" data-reveal>
+    <div class="pricing-card">
+      <div style="font-weight:800">Başlangıç</div>
+      <div class="price">9.999 TRY / yıl</div>
+      <div style="color:var(--muted);margin-top:6px">Sensör kurulumu, temel veri entegrasyonu, aylık model güncellemeleri.</div>
+      <button class="cta" style="margin-top:12px" onclick="scrollToSection('iletisim')">Teklif Al</button>
+    </div>
+
+    <div class="pricing-card">
+      <div style="font-weight:800">Kurumsal</div>
+      <div class="price">Özelleştirilmiş</div>
+      <div style="color:var(--muted);margin-top:6px">Bölgesel entegrasyon, özel dashboard, SLA.</div>
+      <button class="secondary" style="margin-top:12px" onclick="alert('İletişime yönlendiriliyorsunuz')">İletişim</button>
+    </div>
+  </div>
+</section>
+
+<!-- İletişim + Harita -->
+<section id="iletisim" class="content container" aria-labelledby="iletisimTitle">
+  <div class="section-head">
+    <h3 id="iletisimTitle">İletişim</h3>
+  </div>
+
+  <div class="contact-grid reveal" data-reveal>
+    <!-- Contact info card -->
+    <div class="contact-card card">
+      <p style="margin:0 0 8px 0; font-weight:700;">Afet Pusulası</p>
+      <p style="margin:0 0 8px 0;color:var(--muted);">
+        E-posta: <a href="mailto:iletisim@afetpusulasi.com">iletisim@afetpusulasi.com</a><br>
+        Telefon: <a href="tel:+905555555555">+90 555 555 55 55</a><br>
+      </p>
+
+      <p style="margin:0 0 8px 0;color:var(--muted);font-weight:700">Adres</p>
+      <p style="margin:0 0 12px 0;color:var(--muted);">
+        Melikgazi Mahallesi, İldem Caddesi No:45, Melikgazi, Kayseri, Türkiye
+      </p>
+
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button class="cta" onclick="copyAddress()">Adresi Kopyala</button>
+        <button class="secondary" onclick="scrollToMap()">Haritaya Git</button>
+      </div>
+    </div>
+
+    <!-- Map card: OpenStreetMap embed centered on coordinates (38.717, 35.500) -->
+    <div class="map-card">
+      <!-- Using OpenStreetMap embed. Marker at 38.717,35.500. If you want street-level pinpointing, replace coordinates with geocoded lat/lon. -->
+      <iframe
+        id="osmFrame"
+        class="map-frame"
+        loading="lazy"
+        title="Melikgazi, İldem Caddesi Haritası"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=35.480%2C38.707%2C35.520%2C38.727&layer=mapnik&marker=38.717%2C35.500"
+        aria-label="Harita - Melikgazi Mahallesi, İldem Caddesi No:45, Melikgazi, Kayseri">
+      </iframe>
+
+      <!-- small footer with link to open full map on openstreetmap.org -->
+      <div style="padding:10px; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.6); border-top:1px solid rgba(0,0,0,0.03);">
+        <div style="color:var(--muted);font-size:0.9rem;">Konum: Melikgazi, Kayseri</div>
+        <div><a href="https://www.openstreetmap.org/?mlat=38.717&mlon=35.500#map=15/38.717/35.500" target="_blank" rel="noopener">Tam ekran aç</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div style="width:46px;height:46px;border-radius:10px;background:linear-gradient(180deg,#e8f2ff,#dff0ff);display:grid;place-items:center">⚑</div>
+      <div>
+        <div style="font-weight:800">Afet Pusulası</div>
+        <div style="color:var(--muted);font-size:0.9rem">© 2025 Afet Pusulası. Tüm hakları saklıdır.</div>
+      </div>
+    </div>
+
+    <div style="color:var(--muted);font-size:0.95rem">Hazırlıklı olun. Bilinçli kalın. Biz buradayız.</div>
+  </div>
+</footer>
+
+<!-- Modal: Detaylı Rapor -->
+<div id="reportModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reportTitle" tabindex="-1">
+  <div class="modal" role="document">
+    <header>
+      <h4 id="reportTitle">Detaylı Olay Raporu — Manisa (Örnek)</h4>
+      <div>
+        <button class="close" id="closeReport" aria-label="Kapat">✕</button>
+      </div>
+    </header>
+
+    <section>
+      <p style="color:var(--muted);margin-top:0;">
+        Bu rapor, sistem tarafından otomatik olarak oluşturulan ilk değerlendirmeyi içerir. Veri kaynakları: mikro-sismik sensör ağı,
+        iki saha gözlem raporu, sosyal medya filtreleri ve yerel haberler. Aşağıdaki bilgiler olayın ilk 3 saatlik analizine dayanmaktadır.
+      </p>
+
+      <h5 style="margin-bottom:6px;margin-top:12px;">Özet</h5>
+      <p style="color:var(--muted);margin-top:0;">06:24 UTC: Manisa merkezli 4.8 büyüklüğünde sarsıntı tespit edildi. İlk model
+        değerlendirmesi, orta hasar ihtimali olan bölgelerin merkezden 12-40 km aralığında olduğunu göstermektedir. İlk saha bildirimleri
+        bazı binalarda çatlak ve dış cephe dökülmeleri raporlamıştır.</p>
+
+      <h5 style="margin-bottom:6px;margin-top:12px;">Konum & Etki Alanı</h5>
+      <ul style="color:var(--muted);">
+        <li>Merkez: 38.6 N, 27.4 E</li>
+        <li>Olası etkilenen nüfus tahmini: 18.000 - 45.000</li>
+        <li>Öncelikli müdahale alanları: X, Y ve Z mahalleleri (taşınabilir sağlık birimleri önerilir)</li>
+      </ul>
+
+      <h5 style="margin-bottom:6px;margin-top:12px;">Öneriler (ilk 3 saat)</h5>
+      <ol style="color:var(--muted);">
+        <li>Acil durum ekiplerini yüksek risk bölgelerine yönlendir (öncelik: can kurtarma).</li>
+        <li>Su ve elektrik altyapı denetimi; olası kaçak/lokasyonların izole edilmesi.</li>
+        <li>Sahadan doğrulama ekipleri gönderilerek hasar sınıflandırması yapılması.</li>
+      </ol>
+
+      <p style="color:var(--muted);margin-top:12px;">
+        Daha detaylı teknik loglar, sensör metrikleri ve ham veriler talep edilirse rapor genişletilebilir ve kurumsal entegrasyon
+        için özel formatta (CSV / GeoJSON) sağlanabilir.
+      </p>
+
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button class="cta" id="exportPdf">PDF Olarak İndir</button>
+        <button class="secondary" id="sendToOps">Operasyon Ekiplerine Gönder</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  // Scroll offset helper
+  const SCROLL_OFFSET = 86;
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const top = window.pageYOffset + rect.top - SCROLL_OFFSET;
+    window.scrollTo({ top, behavior: 'smooth' });
+    el.focus({preventScroll:true});
+  }
+
+  // Attach nav links
+  document.querySelectorAll('nav.main-nav a').forEach(a=>{
+    a.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const href = a.getAttribute('href').replace('#','');
+      scrollToSection(href);
+    });
+  });
+
+  // Hero CTA
+  const btnIncele = document.getElementById('btnIncele');
+  btnIncele && btnIncele.addEventListener('click', ()=> scrollToSection('projemiz'));
+  document.getElementById('btnOzellikler').addEventListener('click', ()=> scrollToSection('problemin-tanimi'));
+  document.getElementById('ctaDemo').addEventListener('click', ()=> scrollToSection('iletisim'));
+
+  // Mobile toggle basic
+  const mobileToggle = document.getElementById('mobileToggle');
+  mobileToggle && mobileToggle.addEventListener('click', ()=>{
+    const expanded = mobileToggle.getAttribute('aria-expanded') === 'true';
+    mobileToggle.setAttribute('aria-expanded', String(!expanded));
+    alert('Mobil menü demo: açılır menü eklenebilir. İstersen bunu tam özellikli yaparım.');
+  });
+
+  // FAQ Accordion accessible
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    const toggle = item.querySelector('.faq-toggle');
+
+    const setState = (open) => {
+      q.setAttribute('aria-expanded', String(open));
+      if (open) {
+        a.classList.add('open');
+        a.setAttribute('aria-hidden','false');
+        toggle.textContent = '▾';
+      } else {
+        a.classList.remove('open');
+        a.setAttribute('aria-hidden','true');
+        toggle.textContent = '▸';
+      }
+    };
+
+    q.addEventListener('click', ()=> {
+      const currently = q.getAttribute('aria-expanded') === 'true';
+      setState(!currently);
+    });
+
+    q.addEventListener('keydown', (e)=>{
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        q.click();
+      }
+    });
+
+    setState(false);
+  });
+
+  // Intersection Observer for reveal animations
+  const reveals = document.querySelectorAll('[data-reveal]');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => io.observe(el));
+
+  // Modal logic for Detaylı Rapor
+  const reportModal = document.getElementById('reportModal');
+  const btnAlert = document.getElementById('btnAlert');
+  const closeReport = document.getElementById('closeReport');
+
+  function openModal() {
+    reportModal.classList.add('show');
+    reportModal.style.display = 'flex';
+    // trap focus to modal (basic)
+    const focusable = reportModal.querySelectorAll('button, [href], input, textarea, [tabindex]:not([tabindex="-1"])');
+    if (focusable.length) focusable[0].focus();
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    reportModal.classList.remove('show');
+    reportModal.style.display = 'none';
+    document.body.style.overflow = '';
+    btnAlert && btnAlert.focus();
+  }
+
+  btnAlert && btnAlert.addEventListener('click', openModal);
+  closeReport && closeReport.addEventListener('click', closeModal);
+
+  reportModal && reportModal.addEventListener('click', (e)=>{
+    if (e.target === reportModal) closeModal();
+  });
+  document.addEventListener('keydown', (e)=>{
+    if (e.key === 'Escape' && reportModal.classList.contains('show')) closeModal();
+  });
+
+  // Export PDF (mock)
+  const exportPdfBtn = document.getElementById('exportPdf');
+  exportPdfBtn && exportPdfBtn.addEventListener('click', ()=>{
+    alert('PDF indirme işlemi demo modunda. Sunucuda rapor oluşturma eklendiğinde gerçek PDF üretimi yapılacaktır.');
+  });
+  document.getElementById('sendToOps').addEventListener('click', ()=>{
+    alert('Rapor operasyon ekiplerine gönderildi (demo). Gerçek entegrasyon için e-posta / webhook eklenebilir.');
+  });
+
+  // Back-to-top button
+  function throttle(fn, wait){
+    let time = Date.now();
+    return function(){
+      if ((time + wait - Date.now()) < 0) {
+        fn();
+        time = Date.now();
+      }
+    }
+  }
+  const scrollListener = () => {
+    if (window.scrollY > 600) {
+      if (!document.getElementById('backTop')) {
+        const btn = document.createElement('button');
+        btn.id = 'backTop';
+        btn.className = 'cta';
+        btn.textContent = '↑';
+        btn.style.position = 'fixed';
+        btn.style.right = '22px';
+        btn.style.bottom = '22px';
+        btn.style.width = '48px';
+        btn.style.height = '48px';
+        btn.style.borderRadius = '12px';
+        btn.style.display = 'grid';
+        btn.style.placeItems = 'center';
+        btn.style.zIndex = 200;
+        btn.title = 'Başa dön';
+        btn.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+        document.body.appendChild(btn);
+      }
+    } else {
+      const btn = document.getElementById('backTop');
+      if (btn) btn.remove();
+    }
+  };
+  window.addEventListener('scroll', throttle(scrollListener, 200));
+
+  // Contact helpers: copy address & scroll to map
+  function copyAddress(){
+    const addr = "Melikgazi Mahallesi, İldem Caddesi No:45, Melikgazi, Kayseri, Türkiye";
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(addr).then(()=> {
+        alert('Adres kopyalandı!');
+      }, ()=> alert('Kopyalama başarısız.'));
+    } else {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = addr;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); alert('Adres kopyalandı!'); } catch(e){ alert('Kopyalama desteklenmiyor.'); }
+      ta.remove();
+    }
+  }
+  function scrollToMap(){
+    const el = document.querySelector('.map-card');
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const top = window.pageYOffset + rect.top - SCROLL_OFFSET;
+    window.scrollTo({ top, behavior: 'smooth' });
+    // focus map iframe for accessibility
+    const iframe = document.getElementById('osmFrame');
+    if (iframe) iframe.focus();
+  }
+
+  // Keyboard focus styles helper
+  (function(){
+    let usingKeyboard = false;
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        usingKeyboard = true;
+        document.documentElement.classList.add('show-focus');
+      }
+    });
+    window.addEventListener('mousedown', () => {
+      usingKeyboard = false;
+      document.documentElement.classList.remove('show-focus');
+    });
+  })();
+
+  // ensure focusable sections
+  document.querySelectorAll('section[id]').forEach(sec => {
+    sec.setAttribute('tabindex', '-1');
+  });
+
+  // Intersection observer init done earlier
+  // Float animation for hero card
+  (function animateHero(){
+    const card = document.querySelector('.hero-card');
+    if (!card) return;
+    let t = 0;
+    function frame(){
+      t += 0.0025;
+      const y = Math.sin(t) * 4;
+      card.style.transform = `translateY(${y}px)`;
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+
+</script>
+
+</body>
+</html>
